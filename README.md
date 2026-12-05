@@ -60,7 +60,7 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python3 seed.py      # cria o usuário inicial "oziel" / senha "mudar123"
-python3 app.py
+python3 wsgi.py
 ```
 
 Acesse `http://localhost:5000`.
@@ -86,7 +86,7 @@ mourafibra-gestao/
 │   ├── test_models.py
 │   └── test_routes.py
 ├── .github/workflows/ci.yml
-├── app.py
+├── wsgi.py
 ├── seed.py
 └── requirements.txt
 ```
