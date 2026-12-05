@@ -38,4 +38,22 @@ def create_app(config_overrides=None):
     with app.app_context():
         db.create_all()
 
+    @app.teardown_appcontext
+    def shutdown_session(exception=None):
+        # Garante que a sessão do SQLAlchemy seja sempre encerrada ao final
+        # da requisição (ou em caso de exceção), evitando conexões presas
+        # abertas no pool quando a aplicação roda sob PostgreSQL em produção.
+        db.session.remove()
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return "Página não encontrada.", 404
+
+    @app.errorhandler(500)
+    def internal_error(_error):
+        # Mensagem genérica: nunca expõe stack trace ou detalhes internos
+        # ao usuário final (mitigação OWASP A05: Security Misconfiguration).
+        db.session.rollback()
+        return "Ocorreu um erro interno. Tente novamente mais tarde.", 500
+
     return app
