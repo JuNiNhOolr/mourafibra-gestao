@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Itens — MouraFibra Gestão{% endblock %}
+{% block topbar %}Itens{% endblock %}
+{% block content %}
+
+<div class="filters" role="group" aria-label="Filtrar por status">
+  <a href="{{ url_for('main.listagem') }}" class="chip {{ 'active' if not status_filtro }}">Todos</a>
+  <a href="{{ url_for('main.listagem', status='disponivel') }}" class="chip {{ 'active' if status_filtro == 'disponivel' }}">● Disponível</a>
+  <a href="{{ url_for('main.listagem', status='reservado') }}" class="chip {{ 'active' if status_filtro == 'reservado' }}">● Reservado</a>
+  <a href="{{ url_for('main.listagem', status='vendido') }}" class="chip {{ 'active' if status_filtro == 'vendido' }}">● Vendido</a>
+</div>
+
+{% for item in itens %}
+<div class="item-card">
+  <div style="font-size:16px;font-weight:700;">{{ item.nome }}</div>
+  <div style="font-size:13px;color:var(--cinza);">{{ item.descricao }}</div>
+  <div style="font-size:15px;font-weight:700;color:var(--azul-escuro);">{{ "%.2f"|format(item.preco) }} €</div>
+  <span class="status-tag status-{{ item.status }}">{{ item.status|capitalize }}</span>
+
+  <div class="card-actions">
+    {% if item.status == "disponivel" %}
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='reservado') }}">
+        <button class="btn btn-secondary" type="submit">Reservar</button>
+      </form>
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}">
+        <button class="btn btn-primary" type="submit">Marcar vendido</button>
+      </form>
+    {% elif item.status == "reservado" %}
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='disponivel') }}">
+        <button class="btn btn-secondary" type="submit">Voltar p/ disponível</button>
+      </form>
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}">
+        <button class="btn btn-primary" type="submit">Marcar vendido</button>
+      </form>
+    {% else %}
+      <button class="btn btn-secondary" disabled>Sem ações disponíveis</button>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<p>Nenhum item cadastrado ainda. Use a aba "Cadastrar" para adicionar o primeiro item.</p>
+{% endfor %}
+
+{% endblock %}

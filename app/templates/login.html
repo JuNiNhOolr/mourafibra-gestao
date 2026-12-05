@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login — MouraFibra Gestão{% endblock %}
+{% block topbar %}MouraFibra Gestão{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block content %}
+<h2 class="titulo">Entrar</h2>
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="field">
+    {{ form.username.label }}
+    {{ form.username(autocomplete="username") }}
+  </div>
+  <div class="field">
+    {{ form.password.label }}
+    {{ form.password(autocomplete="current-password") }}
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+</form>
+<p style="font-size:13px;color:var(--cinza);">Acesso restrito ao gestor da MouraFibra.</p>
+{% endblock %}

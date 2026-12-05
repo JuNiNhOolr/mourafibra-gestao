@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar — MouraFibra Gestão{% endblock %}
+{% block topbar %}Cadastrar item{% endblock %}
+{% block content %}
+
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="field">
+    {{ form.nome.label }}
+    {{ form.nome() }}
+    {% for erro in form.nome.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="field">
+    {{ form.categoria.label }}
+    {{ form.categoria() }}
+  </div>
+
+  <div class="field">
+    {{ form.preco.label }}
+    {{ form.preco() }}
+    {% for erro in form.preco.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="field">
+    {{ form.descricao.label }}
+    {{ form.descricao(rows=3) }}
+    {% for erro in form.descricao.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Salvar item</button>
+</form>
+
+<h2 class="titulo" style="margin-top:6px;">Histórico de vendas</h2>
+{% for registro in historico %}
+<div class="hist-row">
+  <div>
+    <div style="font-weight:700;">{{ registro.nome_item }}</div>
+    <div style="font-size:12px;color:var(--cinza);">Vendido em {{ registro.data_venda.strftime('%d/%m/%Y') }}</div>
+  </div>
+  <div style="font-weight:700;">{{ "%.2f"|format(registro.preco_venda) }} €</div>
+</div>
+{% else %}
+<p style="font-size:13px;color:var(--cinza);">Nenhuma venda registrada ainda.</p>
+{% endfor %}
+
+{% endblock %}

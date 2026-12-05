@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MouraFibra Gestão{% endblock %}</title>
+<style>
+:root {
+  --azul: #0a5c8a; --azul-escuro: #06324a; --verde: #1b7a3d;
+  --amarelo: #a86a00; --vermelho: #a3201e; --bg: #f4f7f9;
+  --texto: #10242f; --cinza: #5a6b73; --borda: #c7d2d6;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--texto); display:flex; justify-content:center; padding:24px 0;}
+.phone { width:100%; max-width:430px; min-height:760px; background:#fff; border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,0.12); overflow:hidden; display:flex; flex-direction:column;}
+.topbar { background:var(--azul-escuro); color:#fff; padding:18px 20px; font-size:18px; font-weight:700;}
+.content { padding:22px 20px 30px; flex:1; display:flex; flex-direction:column; gap:16px;}
+label { font-size:15px; font-weight:600; display:block; margin-bottom:6px;}
+input, textarea, select { width:100%; font-size:16px; padding:14px; border:2px solid var(--borda); border-radius:10px; min-height:44px;}
+input:focus, textarea:focus, select:focus, button:focus, a:focus { outline:3px solid var(--azul); outline-offset:2px;}
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; min-width:44px; padding:12px 18px; border-radius:10px; font-size:16px; font-weight:700; border:none; cursor:pointer; text-decoration:none;}
+.btn-primary { background:var(--azul); color:#fff;}
+.btn-secondary { background:#fff; color:var(--azul); border:2px solid var(--azul);}
+.btn-block { width:100%;}
+.flash-error { background:#fdecea; border:2px solid var(--vermelho); color:#6e1412; padding:12px 14px; border-radius:10px; font-weight:600;}
+.flash-success { background:#e4f3e8; border:2px solid var(--verde); color:#0e4b23; padding:12px 14px; border-radius:10px; font-weight:700;}
+.field-error { background:#fdecea; border:1px solid var(--vermelho); color:#6e1412; padding:8px 10px; border-radius:8px; font-size:13px; margin-top:4px;}
+.filters { display:flex; gap:8px; flex-wrap:wrap;}
+.chip { padding:10px 14px; min-height:44px; display:flex; align-items:center; border-radius:20px; font-size:14px; font-weight:700; border:2px solid var(--borda); background:#fff; color:var(--texto); text-decoration:none;}
+.chip.active { background:var(--azul); color:#fff; border-color:var(--azul);}
+.item-card { border:2px solid var(--borda); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;}
+.status-tag { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; padding:6px 10px; border-radius:8px; width:fit-content;}
+.status-disponivel { background:#e4f3e8; color:var(--verde); border:1px solid var(--verde);}
+.status-reservado { background:#fdf2e0; color:var(--amarelo); border:1px solid var(--amarelo);}
+.status-vendido { background:#eceef0; color:var(--cinza); border:1px solid var(--cinza);}
+.status-tag::before { content:"●"; font-size:10px;}
+.card-actions { display:flex; gap:8px;}
+.card-actions .btn, .card-actions form { flex:1;}
+.card-actions form button { width:100%; font-size:14px; padding:10px;}
+.tabbar { display:flex; border-top:2px solid var(--borda); background:#fff;}
+.tabbar a { flex:1; text-align:center; padding:12px 4px; min-height:44px; font-size:12px; font-weight:700; color:var(--cinza); text-decoration:none;}
+.tabbar a.active { color:var(--azul); border-top:3px solid var(--azul);}
+.hist-row { display:flex; justify-content:space-between; border-bottom:1px solid var(--borda); padding:10px 0; font-size:14px;}
+h2.titulo { margin:0; font-size:19px;}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">{% block topbar %}MouraFibra Gestão{% endblock %}</div>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash-{{ 'error' if category == 'error' else 'success' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+    {% block tabbar %}
+    {% if current_user.is_authenticated %}
+    <div class="tabbar">
+      <a href="{{ url_for('main.listagem') }}" class="{{ 'active' if request.endpoint == 'main.listagem' }}">📋<br>Itens</a>
+      <a href="{{ url_for('main.cadastro') }}" class="{{ 'active' if request.endpoint == 'main.cadastro' }}">➕<br>Cadastrar</a>
+      <a href="{{ url_for('main.logout') }}">🚪<br>Sair</a>
+    </div>
+    {% endif %}
+    {% endblock %}
+  </div>
+</body>
+</html>
