@@ -9,6 +9,24 @@ login_manager.login_view = "main.login"
 login_manager.login_message = "Faça login para continuar."
 
 
+def _seed_usuario_inicial():
+    """Garante que exista ao menos um usuário de acesso em um banco novo
+    (ex: primeiro boot em produção, onde não há console/SSH disponível no
+    plano gratuito para rodar seed.py manualmente). Controlável via
+    variáveis de ambiente ADMIN_USERNAME / ADMIN_PASSWORD."""
+    from app.models import User
+
+    if User.query.first() is not None:
+        return
+
+    username = os.environ.get("ADMIN_USERNAME", "oziel")
+    password = os.environ.get("ADMIN_PASSWORD", "mudar123")
+    user = User(username=username)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+
+
 def create_app(config_overrides=None):
     app = Flask(__name__)
 
@@ -37,6 +55,11 @@ def create_app(config_overrides=None):
 
     with app.app_context():
         db.create_all()
+        if not app.config.get("TESTING"):
+            # Em testes, os fixtures (tests/conftest.py) controlam os
+            # usuários criados; o auto-seed aqui é só para boot real
+            # (dev/produção) e colidiria com o usuário "oziel" de teste.
+            _seed_usuario_inicial()
 
     @app.teardown_appcontext
     def shutdown_session(exception=None):
