@@ -24,5 +24,5 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Executar testes (pytest)
-        run: pytest -v
+      - name: Executar testes (pytest) com cobertura
+        run: python -m pytest -v --cov=app --cov-report=term-missing

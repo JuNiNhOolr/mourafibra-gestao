@@ -83,3 +83,41 @@ def test_transicao_invalida_retorna_mensagem_de_erro(app, login):
     resp = login.post(f"/itens/{item_id}/status/disponivel", follow_redirects=True)
     assert resp.status_code == 200
     assert "Transição inválida" in resp.get_data(as_text=True)
+
+
+def test_editar_item_disponivel_atualiza_dados(app, login):
+    with app.app_context():
+        item = Item(nome="Nome Errado", preco=100.0, descricao="desc")
+        db.session.add(item)
+        db.session.commit()
+        item_id = item.id
+
+    resp = login.post(
+        f"/itens/{item_id}/editar",
+        data={
+            "nome": "Nome Corrigido",
+            "categoria": "barco",
+            "preco": "150.0",
+            "descricao": "descricao corrigida",
+        },
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+
+    with app.app_context():
+        item = Item.query.get(item_id)
+        assert item.nome == "Nome Corrigido"
+        assert item.preco == 150.0
+
+
+def test_editar_item_vendido_e_bloqueado(app, login):
+    with app.app_context():
+        item = Item(nome="Item Vendido", preco=500.0, descricao="desc")
+        item.status = "vendido"
+        db.session.add(item)
+        db.session.commit()
+        item_id = item.id
+
+    resp = login.get(f"/itens/{item_id}/editar", follow_redirects=True)
+    assert resp.status_code == 200
+    assert "não podem ser editados" in resp.get_data(as_text=True)

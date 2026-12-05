@@ -22,18 +22,24 @@
       <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='reservado') }}">
         <button class="btn btn-secondary" type="submit">Reservar</button>
       </form>
-      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}">
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}"
+            onsubmit="return confirm('Marcar \'{{ item.nome }}\' como vendido? Esta ação não pode ser desfeita.');">
         <button class="btn btn-primary" type="submit">Marcar vendido</button>
       </form>
     {% elif item.status == "reservado" %}
       <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='disponivel') }}">
         <button class="btn btn-secondary" type="submit">Voltar p/ disponível</button>
       </form>
-      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}">
+      <form method="POST" action="{{ url_for('main.atualizar_status', item_id=item.id, novo_status='vendido') }}"
+            onsubmit="return confirm('Marcar \'{{ item.nome }}\' como vendido? Esta ação não pode ser desfeita.');">
         <button class="btn btn-primary" type="submit">Marcar vendido</button>
       </form>
     {% else %}
       <button class="btn btn-secondary" disabled>Sem ações disponíveis</button>
+    {% endif %}
+
+    {% if item.status != "vendido" %}
+      <a class="btn btn-secondary" href="{{ url_for('main.editar_item', item_id=item.id) }}">Editar</a>
     {% endif %}
   </div>
 </div>

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 
 from app import db
@@ -6,6 +6,17 @@ from app.models import Item, HistoricoVenda, User, STATUS_VALIDOS
 from app.forms import LoginForm, ItemForm
 
 main_bp = Blueprint("main", __name__)
+
+
+@main_bp.route("/health")
+def health():
+    """Endpoint de monitoramento pós-lançamento (uptime check): verifica que
+    a aplicação está no ar e que a conexão com o banco de dados responde."""
+    try:
+        db.session.execute(db.text("SELECT 1"))
+        return jsonify(status="ok", database="ok"), 200
+    except Exception as exc:  # noqa: BLE001
+        return jsonify(status="degraded", database="erro", detalhe=str(exc)), 503
 
 
 @main_bp.route("/login", methods=["GET", "POST"])
@@ -77,3 +88,26 @@ def cadastro():
 
     historico = HistoricoVenda.query.order_by(HistoricoVenda.data_venda.desc()).all()
     return render_template("cadastro.html", form=form, historico=historico)
+
+
+@main_bp.route("/itens/<int:item_id>/editar", methods=["GET", "POST"])
+@login_required
+def editar_item(item_id):
+    # RF05 (ajuste pós-validação de usabilidade): permite corrigir dados de
+    # um item já cadastrado sem precisar excluir/recriar manualmente no banco.
+    item = Item.query.get_or_404(item_id)
+    if item.status == "vendido":
+        flash("Itens já vendidos não podem ser editados.", "error")
+        return redirect(url_for("main.listagem"))
+
+    form = ItemForm(obj=item)
+    if form.validate_on_submit():
+        item.nome = form.nome.data
+        item.categoria = form.categoria.data
+        item.preco = form.preco.data
+        item.descricao = form.descricao.data
+        db.session.commit()
+        flash(f'Item "{item.nome}" atualizado com sucesso.', "success")
+        return redirect(url_for("main.listagem"))
+
+    return render_template("editar_item.html", form=form, item=item)
