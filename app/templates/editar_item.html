@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Editar item — MouraFibra Gestão{% endblock %}
+{% block topbar %}Editar item{% endblock %}
+{% block content %}
+
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="field">
+    {{ form.nome.label }}
+    {{ form.nome() }}
+    {% for erro in form.nome.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="field">
+    {{ form.categoria.label }}
+    {{ form.categoria() }}
+  </div>
+
+  <div class="field">
+    {{ form.preco.label }}
+    {{ form.preco() }}
+    {% for erro in form.preco.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="field">
+    {{ form.descricao.label }}
+    {{ form.descricao(rows=3) }}
+    {% for erro in form.descricao.errors %}<div class="field-error">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Salvar alterações</button>
+</form>
+
+<a class="btn btn-secondary btn-block" style="margin-top:10px;" href="{{ url_for('main.listagem') }}">Cancelar</a>
+
+{% endblock %}

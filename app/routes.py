@@ -77,3 +77,26 @@ def cadastro():
 
     historico = HistoricoVenda.query.order_by(HistoricoVenda.data_venda.desc()).all()
     return render_template("cadastro.html", form=form, historico=historico)
+
+
+@main_bp.route("/itens/<int:item_id>/editar", methods=["GET", "POST"])
+@login_required
+def editar_item(item_id):
+    # RF05 (ajuste pós-validação de usabilidade): permite corrigir dados de
+    # um item já cadastrado sem precisar excluir/recriar manualmente no banco.
+    item = Item.query.get_or_404(item_id)
+    if item.status == "vendido":
+        flash("Itens já vendidos não podem ser editados.", "error")
+        return redirect(url_for("main.listagem"))
+
+    form = ItemForm(obj=item)
+    if form.validate_on_submit():
+        item.nome = form.nome.data
+        item.categoria = form.categoria.data
+        item.preco = form.preco.data
+        item.descricao = form.descricao.data
+        db.session.commit()
+        flash(f'Item "{item.nome}" atualizado com sucesso.', "success")
+        return redirect(url_for("main.listagem"))
+
+    return render_template("editar_item.html", form=form, item=item)
